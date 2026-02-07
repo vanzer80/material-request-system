@@ -6,48 +6,28 @@
 export type * from "../drizzle/schema";
 export * from "./_core/errors";
 
-import { TIPOS_EQUIPE, TIPOS_SERVICO, SISTEMAS_AFETADOS, UNIDADES, URGENCIAS } from "./constants";
+// Tipos para solicitação de materiais
 
-export type TipoEquipe = (typeof TIPOS_EQUIPE)[number];
-export type TipoServico = (typeof TIPOS_SERVICO)[number];
-export type SistemaAfetado = (typeof SISTEMAS_AFETADOS)[number];
-export type Unidade = (typeof UNIDADES)[number];
-export type Urgencia = (typeof URGENCIAS)[number];
-
-export interface Loja {
-  id: string;
-  label: string;
+export interface LojaOption {
+  Loja_ID: number;
+  Loja_Label: string;
 }
 
-export interface MaterialItem {
-  descricao: string;
-  especificacao?: string;
+export interface MaterialItemPayload {
+  material_descricao: string;
+  material_especificacao: string;
   quantidade: number;
-  unidade: Unidade;
-  urgencia: Urgencia;
-  foto1?: File;
-  foto2?: File;
+  unidade: string;
+  urgencia: string;
+  foto1_url: string;
+  foto2_url: string;
 }
 
-export interface SolicitacaoFormData {
-  lojaId: string;
-  lojaLabel: string;
-  solicitanteNome: string;
-  solicitanteTelefone?: string;
-  numeroChamado?: string;
-  tipoEquipe: TipoEquipe;
-  empresaTerceira?: string;
-  tipoServico: TipoServico;
-  sistemaAfetado: SistemaAfetado;
-  descricaoGeralServico: string;
-  materiais: MaterialItem[];
-}
-
-export interface WebhookPayload {
+export interface SolicitacaoPayload {
   request_id: string;
   timestamp_envio: string;
   header: {
-    loja_id: string;
+    loja_id: number;
     loja_label: string;
     solicitante_nome: string;
     solicitante_telefone: string;
@@ -58,19 +38,10 @@ export interface WebhookPayload {
     sistema_afetado: string;
     descricao_geral_servico: string;
   };
-  items: Array<{
-    material_descricao: string;
-    material_especificacao: string;
-    quantidade: number;
-    unidade: string;
-    urgencia: string;
-    foto1_url: string;
-    foto2_url: string;
-  }>;
+  items: MaterialItemPayload[];
 }
 
 export interface WebhookResponse {
   ok: boolean;
   message?: string;
-  error?: string;
 }

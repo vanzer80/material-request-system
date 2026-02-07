@@ -7,7 +7,7 @@ import { registerOAuthRoutes } from "./oauth";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
-import { setupUploadEndpoint } from "../upload";
+import { globalLimiter, rateLimitConfig } from "../middleware/rateLimit";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -34,21 +34,17 @@ async function startServer() {
   // Configure body parser with larger size limit for file uploads
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
-  // CORS for file uploads
-  app.use((req, res, next) => {
-    res.header('Access-Control-Allow-Origin', '*');
-    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-    if (req.method === 'OPTIONS') {
-      res.sendStatus(200);
-    } else {
-      next();
-    }
-  });
+  
+  // Apply rate limiting based on environment
+  const env = (process.env.NODE_ENV || "development") as keyof typeof rateLimitConfig;
+  const config = rateLimitConfig[env] || rateLimitConfig.development;
+  if (config.globalLimiter) {
+    app.use(globalLimiter);
+    console.log("[Rate Limiting] Global limiter enabled");
+  }
+  
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
-  // Upload endpoint
-  setupUploadEndpoint(app);
   // tRPC API
   app.use(
     "/api/trpc",
@@ -57,13 +53,12 @@ async function startServer() {
       createContext,
     })
   );
-  // Development mode uses Vite, production mode uses static files
+  // development mode uses Vite, production mode uses static files
   if (process.env.NODE_ENV === "development") {
     await setupVite(app, server);
   } else {
     serveStatic(app);
   }
-
 
   const preferredPort = parseInt(process.env.PORT || "3000");
   const port = await findAvailablePort(preferredPort);
@@ -73,12 +68,8 @@ async function startServer() {
   }
 
   server.listen(port, () => {
-    console.log(`[Server] Running on http://localhost:${port}/`);
-    console.log(`[Upload] Endpoint available at http://localhost:${port}/api/upload`);
+    console.log(`Server running on http://localhost:${port}/`);
   });
 }
 
-startServer().catch((error) => {
-  console.error('[Server] Failed to start:', error);
-  process.exit(1);
-});
+startServer().catch(console.error);
