@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "remote": "github",
+  "branch": "main",
+  "syncOnCheckpoint": true,
+  "repository": "https://github.com/vanzer80/material-request-system",
+  "description": "Sincronização automática com GitHub após cada checkpoint"
+}

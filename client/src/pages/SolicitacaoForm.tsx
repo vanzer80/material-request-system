@@ -403,7 +403,6 @@ export default function SolicitacaoForm() {
             <div className="text-center flex-1">
               <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-1">Solicitação de Materiais</h1>
               <p className="text-sm text-slate-600 dark:text-slate-400">MOPAR – Técnicos de Campo</p>
-              <p className="text-xs text-slate-500 dark:text-slate-500 mt-2">Sem login • Rápido • Seguro</p>
             </div>
             <ThemeToggle />
           </div>
